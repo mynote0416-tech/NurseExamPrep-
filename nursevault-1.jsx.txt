@@ -1,0 +1,459 @@
+import { useState } from "react";
+
+const classes = [
+  { id: "nd1", label: "ND ONE", tag: "ND ONE", desc: "National Diploma Year One", courses: 4, color: "#4dd0c4" },
+  { id: "nd2", label: "ND TWO", tag: "ND TWO", desc: "National Diploma Year Two", courses: 4, color: "#4dd0c4" },
+  { id: "hnd1", label: "HND ONE", tag: "HND ONE", desc: "Higher National Diploma Year One", courses: 4, color: "#f97316" },
+  { id: "hnd2", label: "HND TWO", tag: "HND TWO", desc: "Higher National Diploma Year Two", courses: 4, color: "#f97316" },
+  { id: "cn1", label: "CN YEAR 1", tag: "CN YEAR 1", desc: "Community Nursing Year One", courses: 5, color: "#facc15" },
+  { id: "cn2", label: "CN YEAR 2", tag: "CN YEAR 2", desc: "Community Nursing Year Two", courses: 5, color: "#facc15" },
+  { id: "bnsc1", label: "BNSc 1", tag: "BNSc 1", desc: "Bachelor of Nursing Science Year One", courses: 5, color: "#a78bfa" },
+  { id: "bnsc2", label: "BNSc 2", tag: "BNSc 2", desc: "Bachelor of Nursing Science Year Two", courses: 5, color: "#a78bfa" },
+  { id: "bnsc3", label: "BNSc 3", tag: "BNSc 3", desc: "Bachelor of Nursing Science Year Three", courses: 5, color: "#f472b6" },
+  { id: "bnsc4", label: "BNSc 4", tag: "BNSc 4", desc: "Bachelor of Nursing Science Year Four", courses: 5, color: "#f472b6" },
+  { id: "bnscf", label: "BNSc FINAL", tag: "BNSc FINAL", desc: "Bachelor of Nursing Science Final Year", courses: 5, color: "#fb923c" },
+];
+
+const navItems = [
+  { icon: "⊞", label: "Dashboard", section: "dashboard" },
+  { icon: "📅", label: "Timetable", section: "timetable" },
+  { icon: "📄", label: "All Handouts", section: "handouts" },
+  { icon: "📊", label: "Results", section: "results" },
+  { icon: "❓", label: "Past Questions", section: "questions" },
+  { icon: "💬", label: "Messages", section: "messages" },
+];
+
+const toolItems = [
+  { icon: "🧪", label: "Lab Reference" },
+  { icon: "💊", label: "Drug Guide" },
+  { icon: "🃏", label: "Flashcards" },
+  { icon: "🧮", label: "Med Calculator" },
+  { icon: "📅", label: "Study Planner" },
+  { icon: "✅", label: "Skills Checklist" },
+  { icon: "📖", label: "Dictionary" },
+  { icon: "🎓", label: "GPA Calculator" },
+  { icon: "📈", label: "Study Progress" },
+];
+
+const styles = `
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: #0d2226;
+    color: #c8e6e3;
+    min-height: 100vh;
+  }
+
+  :root {
+    --bg-deep: #0d2226;
+    --bg-card: #122b30;
+    --bg-sidebar: #0f2428;
+    --bg-input: #1a3840;
+    --accent: #4dd0c4;
+    --accent2: #2a9d8f;
+    --border: rgba(77,208,196,0.15);
+    --text: #c8e6e3;
+    --text-dim: #6b9fa0;
+    --radius: 14px;
+  }
+
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ───── LOGIN ───── */
+  .login-wrap {
+    width: 100%; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 40% 30%, #1a4a50 0%, #0d2226 60%);
+  }
+  .login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .login-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .logo-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, #1a4a50, #4dd0c4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text {
+    font-family: 'Outfit', sans-serif;
+    font-size: 26px; font-weight: 700; color: var(--accent);
+  }
+  .login-tagline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-dim); margin-bottom: 28px;
+  }
+  .tab-row { display: flex; gap: 8px; margin-bottom: 24px; }
+  .tab-btn {
+    flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active { background: var(--accent); color: #0d2226; border-color: var(--accent); }
+  .tab-btn:not(.active) { background: transparent; color: var(--text-dim); }
+  .tab-btn:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+  .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-dim); margin-bottom: 6px; letter-spacing: 1px;
+  }
+  .field { margin-bottom: 16px; }
+  .input-wrap { position: relative; }
+  .field input {
+    width: 100%; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; color: var(--text); font-size: 15px; font-family: 'Outfit', sans-serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--text-dim); }
+  .eye-btn {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 16px;
+  }
+  .signin-btn {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 10px;
+    font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700;
+    color: #0d2226; cursor: pointer; margin-top: 4px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .signin-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .signin-btn:active { transform: translateY(0); }
+  .login-links {
+    text-align: center; margin-top: 14px;
+    font-size: 13px; color: var(--text-dim);
+  }
+  .login-links a { color: var(--accent); text-decoration: none; }
+  .login-links a:hover { text-decoration: underline; }
+  .warning-box {
+    margin-top: 20px; background: rgba(250,204,21,0.08);
+    border: 1px solid rgba(250,204,21,0.25); border-radius: 10px;
+    padding: 12px 14px; font-size: 12px; color: #fbbf24;
+    display: flex; gap: 8px; align-items: flex-start;
+    font-family: 'JetBrains Mono', monospace; line-height: 1.5;
+  }
+
+  /* ───── SIDEBAR ───── */
+  .sidebar {
+    width: 220px; min-width: 220px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow-y: auto; padding: 16px 0;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 16px 16px; border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .logo-text { font-size: 20px; }
+  .nav-section {
+    padding: 14px 16px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-dim); letter-spacing: 1.5px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px; margin: 1px 8px;
+    border-radius: 8px; cursor: pointer; font-size: 14px;
+    color: var(--text-dim); transition: all 0.15s; user-select: none;
+  }
+  .nav-item:hover { background: rgba(77,208,196,0.08); color: var(--text); }
+  .nav-item.active { background: rgba(77,208,196,0.15); color: var(--accent); }
+  .nav-item .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+  .class-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* ───── MAIN ───── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar {
+    padding: 16px 28px; display: flex; align-items: center;
+    justify-content: space-between; border-bottom: 1px solid var(--border);
+    background: var(--bg-card); flex-shrink: 0;
+  }
+  .topbar-greeting { font-size: 18px; font-weight: 600; }
+  .topbar-greeting span { color: var(--accent); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .dark-mode-badge {
+    background: rgba(77,208,196,0.1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 12px;
+    font-size: 12px; font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim); cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .notif-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(77,208,196,0.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px;
+  }
+  .content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+  /* ───── SEARCH ───── */
+  .search-bar {
+    position: relative; margin-bottom: 24px; max-width: 400px;
+  }
+  .search-bar input {
+    width: 100%; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 16px 10px 38px;
+    color: var(--text); font-size: 14px; font-family: 'Outfit', sans-serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim); font-size: 15px;
+  }
+
+  /* ───── STATS ───── */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 12px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    animation: fadeUp 0.4s ease both;
+  }
+  .stat-label { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 4px; }
+  .stat-value { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .stat-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ───── CLASSES ───── */
+  .section-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .section-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; }
+  .classes-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .class-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    cursor: pointer; transition: all 0.2s;
+    animation: fadeUp 0.4s ease both;
+    position: relative; overflow: hidden;
+  }
+  .class-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--card-color, var(--accent));
+  }
+  .class-card:hover { border-color: var(--card-color, var(--accent)); transform: translateY(-2px); }
+  .class-tag {
+    display: inline-block; padding: 2px 8px;
+    border-radius: 4px; font-size: 10px; font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; background: rgba(77,208,196,0.15);
+    color: var(--card-color, var(--accent));
+    margin-bottom: 8px;
+  }
+  .class-courses-badge {
+    float: right; font-size: 11px; color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .class-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .class-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4; }
+  .class-meta { display: flex; gap: 16px; font-size: 12px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+  .class-meta span { display: flex; align-items: center; gap: 4px; }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .sidebar { display: none; }
+  }
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .classes-grid { grid-template-columns: 1fr; }
+    .content { padding: 16px; }
+  }
+`;
+
+export default function NurseVault() {
+  const [page, setPage] = useState("login"); // "login" | "dashboard"
+  const [tab, setTab] = useState("signin");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [activeNav, setActiveNav] = useState("dashboard");
+
+  const handleLogin = () => {
+    if (username && password) setPage("dashboard");
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") handleLogin();
+  };
+
+  return (
+    <>
+      <style>{styles}</style>
+
+      {page === "login" ? (
+        <div className="login-wrap">
+          <div className="login-card">
+            <div className="login-logo">
+              <div className="logo-icon">🏥</div>
+              <div className="logo-text">NurseVault</div>
+              <span style={{ marginLeft: 4, fontSize: 20 }}>🌙</span>
+            </div>
+            <div className="login-tagline">// nursing school handouts &amp; resources</div>
+
+            <div className="tab-row">
+              <button className={`tab-btn${tab === "signin" ? " active" : ""}`} onClick={() => setTab("signin")}>Sign In</button>
+              <button className={`tab-btn${tab === "register" ? " active" : ""}`} onClick={() => setTab("register")}>Create Account</button>
+            </div>
+
+            <div className="field">
+              <div className="field-label">USERNAME</div>
+              <input
+                placeholder="Enter your username"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+                onKeyDown={handleKeyDown}
+              />
+            </div>
+
+            <div className="field">
+              <div className="field-label">PASSWORD</div>
+              <div className="input-wrap">
+                <input
+                  type={showPw ? "text" : "password"}
+                  placeholder="••••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                />
+                <button className="eye-btn" onClick={() => setShowPw(!showPw)}>{showPw ? "🙈" : "👁"}</button>
+              </div>
+            </div>
+
+            <button className="signin-btn" onClick={handleLogin}>
+              {tab === "signin" ? "Sign In →" : "Create Account →"}
+            </button>
+
+            <div className="login-links" style={{ marginTop: 12 }}>
+              <a href="#">Forgot password?</a>
+            </div>
+            <div className="login-links">
+              No account? <a href="#" onClick={e => { e.preventDefault(); setTab("register"); }}>Register here</a>
+            </div>
+
+            <div className="warning-box">
+              <span>⚠️</span>
+              <span>Accounts are stored on this device only. Logging in from a different browser or device requires re-registering.</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="app">
+          {/* Sidebar */}
+          <div className="sidebar">
+            <div className="sidebar-logo">
+              <div className="logo-icon" style={{ width: 32, height: 32, fontSize: 15 }}>🏥</div>
+              <div className="logo-text">NurseVault</div>
+            </div>
+
+            <div className="nav-section">NAVIGATION</div>
+            {navItems.map(item => (
+              <div
+                key={item.section}
+                className={`nav-item${activeNav === item.section ? " active" : ""}`}
+                onClick={() => setActiveNav(item.section)}
+              >
+                <span className="nav-icon">{item.icon}</span>
+                {item.label}
+              </div>
+            ))}
+
+            <div className="nav-section" style={{ marginTop: 8 }}>CLINICAL TOOLS</div>
+            {toolItems.map(item => (
+              <div key={item.label} className="nav-item">
+                <span className="nav-icon">{item.icon}</span>
+                {item.label}
+              </div>
+            ))}
+
+            <div className="nav-section" style={{ marginTop: 8 }}>CLASSES</div>
+            {classes.map(c => (
+              <div key={c.id} className="nav-item">
+                <span className="class-dot" style={{ background: c.color }} />
+                {c.label}
+              </div>
+            ))}
+          </div>
+
+          {/* Main */}
+          <div className="main">
+            <div className="topbar">
+              <div className="topbar-greeting">
+                Good afternoon, <span>{username || "Dave123"}</span> 👋
+              </div>
+              <div className="topbar-right">
+                <div className="dark-mode-badge">🌙 Dark mode</div>
+                <div className="notif-btn">🔔</div>
+              </div>
+            </div>
+
+            <div className="content">
+              <div className="search-bar">
+                <span className="search-icon">🔍</span>
+                <input placeholder="Search handouts..." />
+              </div>
+
+              <div className="stats-grid">
+                {[
+                  { label: "CLASSES", value: 11, sub: "Active programs" },
+                  { label: "COURSES", value: 51, sub: "Across all classes" },
+                  { label: "HANDOUTS", value: 0, sub: "Total uploaded" },
+                  { label: "RESULTS", value: 0, sub: "Test & exam scores" },
+                  { label: "USERS", value: 2, sub: "Registered accounts" },
+                ].map((s, i) => (
+                  <div className="stat-card" key={s.label} style={{ animationDelay: `${i * 0.05}s` }}>
+                    <div className="stat-label">{s.label}</div>
+                    <div className="stat-value">{s.value}</div>
+                    <div className="stat-sub">{s.sub}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="section-title">Classes</div>
+              <div className="section-sub">Select a class to browse courses and handouts</div>
+
+              <div className="classes-grid">
+                {classes.map((c, i) => (
+                  <div
+                    className="class-card"
+                    key={c.id}
+                    style={{ "--card-color": c.color, animationDelay: `${0.1 + i * 0.04}s` }}
+                  >
+                    <span className="class-courses-badge">{c.courses} courses</span>
+                    <div className="class-tag">{c.tag}</div>
+                    <div className="class-name">{c.label}</div>
+                    <div className="class-desc">{c.desc}</div>
+                    <div className="class-meta">
+                      <span>📚 {c.courses} Courses</span>
+                      <span>📝 0 Notes</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
